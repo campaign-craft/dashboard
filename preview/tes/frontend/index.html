@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transkrip Audio</title>
+<style>
+:root{--paper:#EDF0EC;--card:#FAFBF9;--ink:#16252A;--muted:#5B6A6F;--line:#D3DBD6;--accent:#1D6A73;--ok:#2B7A4B;--err:#B03A22;--warn:#8A6210}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 20px 72px}
+h1{font:600 2rem/1.15 Georgia,"Iowan Old Style",serif;margin:0 0 6px}
+h2{font:600 1.15rem Georgia,serif;margin:36px 0 12px}
+.sub{color:var(--muted);margin:0 0 24px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 20px;text-align:center;
+  background:var(--card);border:2px dashed var(--line);border-radius:14px;cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+#drop:hover,#drop.over{border-color:var(--accent);background:#F1F8F7}
+#wave{display:flex;align-items:center;gap:3px;height:56px;margin-bottom:6px}
+#wave i{display:block;width:4px;border-radius:2px;background:var(--line);transition:background .15s}
+#drop:hover #wave i,#drop.over #wave i{background:var(--accent)}
+#drop strong{font-size:1.05rem}
+#drop span{color:var(--muted);font-size:.9rem}
+.opts{display:flex;gap:12px;align-items:center;margin:14px 0 0;flex-wrap:wrap}
+.opts label{color:var(--muted);font-size:.9rem}
+select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.name{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.85rem}
+.badge{align-self:start;justify-self:end;font-size:.82rem;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.s-uploading,.s-processing{color:var(--accent)}.s-queued,.s-waiting{color:var(--warn)}.s-done{color:var(--ok)}.s-failed{color:var(--err)}
+.bar{grid-column:1/-1;height:6px;background:#E4E9E6;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.err{grid-column:1/-1;color:var(--err);font-size:.9rem}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;text-decoration:none;font-size:.9rem;display:inline-block}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.del:hover{border-color:var(--err);color:var(--err)}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+
+dialog{width:min(760px,94vw);max-height:88vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(22,37,42,.45)}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dbody{padding:16px 20px;overflow:auto;max-height:58vh}
+.seg{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:5px 0}
+.seg time{color:var(--accent);font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:2px}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line)}
+@media (max-width:520px){.row{grid-template-columns:1fr}.badge{justify-self:start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transkrip audio</h1>
+  <p class="sub">Unggah rekaman, biarkan diproses di server, lalu unduh teksnya.</p>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Pilih atau jatuhkan file audio">
+    <div id="wave" aria-hidden="true"></div>
+    <strong>Jatuhkan file di sini atau klik untuk memilih</strong>
+    <span id="hint">MP3, MP4, OGG</span>
+    <input id="picker" type="file" accept=".mp3,.mp4,.ogg,audio/*,video/mp4" multiple hidden>
+  </div>
+  <div class="opts">
+    <label for="lang">Bahasa</label>
+    <select id="lang">
+      <option value="auto">Deteksi otomatis</option>
+      <option value="id">Indonesia</option>
+      <option value="en">Inggris</option>
+    </select>
+  </div>
+
+  <h2>Antrean &amp; riwayat</h2>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="dlg">
+  <div class="dhead"><div><div class="name" id="dname"></div><div class="meta" id="dmeta"></div></div>
+    <button class="btn" id="dclose">Tutup</button></div>
+  <div class="dbody" id="dbody"></div>
+  <div class="dfoot" id="dfoot"></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg = {max_upload_mb: 100, extensions: ['.mp3', '.mp4', '.ogg']};
+let jobs = [], uploads = [], uploading = false, timer = null;
+const LANG = {auto: 'Otomatis', id: 'Indonesia', en: 'Inggris'};
+
+// dekorasi gelombang suara
+$('#wave').innerHTML = Array.from({length: 44}, (_, i) =>
+  `<i style="height:${8 + Math.abs(Math.sin(i * .5) * Math.cos(i * .17)) * 44}px"></i>`).join('');
+
+const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const fmtTime = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+async function init() {
+  try { cfg = await (await fetch('/api/config')).json(); } catch {}
+  $('#hint').textContent = `${cfg.extensions.map(e => e.slice(1).toUpperCase()).join(', ')} · maks. ${cfg.max_upload_mb} MB per file`;
+  refresh();
+}
+
+async function refresh() {
+  try { jobs = await (await fetch('/api/jobs')).json(); } catch {}
+  render();
+  clearTimeout(timer);
+  if (jobs.some(j => ['queued', 'processing'].includes(j.status))) timer = setTimeout(refresh, 1500);
+}
+
+function validate(f) {
+  const ext = '.' + f.name.split('.').pop().toLowerCase();
+  if (!cfg.extensions.includes(ext)) return `Format tidak didukung. Gunakan ${cfg.extensions.join(', ')}.`;
+  if (f.size === 0) return 'File kosong.';
+  if (f.size > cfg.max_upload_mb * 1048576) return `Ukuran melebihi ${cfg.max_upload_mb} MB.`;
+  return null;
+}
+
+function addFiles(list) {
+  for (const f of list) {
+    const error = validate(f);
+    uploads.push({id: crypto.randomUUID(), file: f, pct: 0, state: error ? 'failed' : 'waiting', error, lang: $('#lang').value});
+  }
+  render(); pump();
+}
+
+async function pump() {
+  if (uploading) return;
+  uploading = true;
+  let u;
+  while ((u = uploads.find(x => x.state === 'waiting'))) {
+    u.state = 'uploading'; render();
+    try { await send(u); uploads = uploads.filter(x => x !== u); await refresh(); }
+    catch (e) { u.state = 'failed'; u.error = e.message; render(); }
+  }
+  uploading = false;
+}
+
+function send(u) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/transcribe');
+    x.upload.onprogress = e => { if (e.lengthComputable) { u.pct = e.loaded / e.total; render(); } };
+    x.onload = () => {
+      if (x.status === 202) return resolve();
+      let m = `Upload gagal (HTTP ${x.status}).`;
+      try { m = JSON.parse(x.responseText).detail || m; } catch {}
+      reject(new Error(m));
+    };
+    x.onerror = () => reject(new Error('Koneksi terputus saat mengunggah.'));
+    const fd = new FormData();
+    fd.append('file', u.file); fd.append('language', u.lang);
+    x.send(fd);
+  });
+}
+
+function row({id, name, meta, status, label, pct, error, actions = ''}) {
+  return `<li class="row" data-id="${id}">
+    <div><div class="name">${esc(name)}</div><div class="meta">${esc(meta)}</div></div>
+    <span class="badge s-${status}">${label}</span>
+    ${pct != null ? `<div class="bar" role="progressbar" aria-valuenow="${Math.round(pct * 100)}"><i style="width:${pct * 100}%"></i></div>` : ''}
+    ${error ? `<div class="err">${esc(error)}</div>` : ''}
+    ${actions ? `<div class="acts">${actions}</div>` : ''}</li>`;
+}
+
+function render() {
+  const L = {waiting: 'Menunggu unggah', uploading: 'Mengunggah', failed: 'Gagal'};
+  const up = uploads.map(u => row({
+    id: u.id, name: u.file.name, meta: `${fmtSize(u.file.size)} · ${LANG[u.lang]}`, status: u.state,
+    label: u.state === 'uploading' ? `Mengunggah ${Math.round(u.pct * 100)}%` : L[u.state],
+    pct: u.state === 'uploading' ? u.pct : null, error: u.error,
+    actions: u.state === 'failed' ? `<button class="btn" data-act="dismiss">Tutup</button>` : ''
+  }));
+  const js = jobs.map(j => {
+    const meta = [fmtSize(j.size), LANG[j.language] + (j.language === 'auto' && j.detected_language ? ` (${j.detected_language})` : ''),
+      j.duration ? fmtTime(j.duration) : null, new Date(j.created_at * 1000).toLocaleString('id-ID')].filter(Boolean).join(' · ');
+    const label = {queued: 'Antre', processing: `Memproses ${Math.round(j.progress * 100)}%`, done: 'Selesai', failed: 'Gagal'}[j.status];
+    const del = `<button class="btn del" data-act="del">Hapus</button>`;
+    const acts = j.status === 'done'
+      ? `<button class="btn pri" data-act="view">Lihat teks</button>
+         <a class="btn" href="/api/jobs/${j.id}/download?format=txt">.txt</a>
+         <a class="btn" href="/api/jobs/${j.id}/download?format=srt">.srt</a>${del}`
+      : (j.status === 'failed' ? del : '');
+    return row({id: j.id, name: j.filename, meta, status: j.status, label,
+      pct: j.status === 'processing' ? j.progress : (j.status === 'queued' ? 0 : null), error: j.error, actions: acts});
+  });
+  const all = [...up, ...js];
+  $('#list').innerHTML = all.length ? all.join('') : '<li class="empty">Belum ada file. Unggah rekaman pertama Anda di atas.</li>';
+}
+
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.row').dataset.id, act = b.dataset.act;
+  if (act === 'dismiss') { uploads = uploads.filter(u => u.id !== id); render(); }
+  if (act === 'del' && confirm('Hapus transkripsi ini dari riwayat?')) { await fetch('/api/jobs/' + id, {method: 'DELETE'}); refresh(); }
+  if (act === 'view') openJob(id);
+});
+
+async function openJob(id) {
+  const j = await (await fetch('/api/jobs/' + id)).json();
+  $('#dname').textContent = j.filename;
+  $('#dmeta').textContent = `Bahasa terdeteksi: ${j.detected_language || '-'} · ${j.duration ? fmtTime(j.duration) : ''}`;
+  $('#dbody').innerHTML = j.segments.length
+    ? j.segments.map(s => `<div class="seg"><time>${fmtTime(s.start)}</time><span>${esc(s.text)}</span></div>`).join('')
+    : '<p class="meta">Tidak ada ucapan yang terdeteksi.</p>';
+  $('#dfoot').innerHTML = `<button class="btn pri" id="copy">Salin teks</button>
+    <a class="btn" href="/api/jobs/${id}/download?format=txt">Unduh .txt</a>
+    <a class="btn" href="/api/jobs/${id}/download?format=srt">Unduh .srt</a>`;
+  $('#copy').onclick = async ev => { await navigator.clipboard.writeText(j.text || ''); ev.target.textContent = 'Tersalin'; };
+  $('#dlg').showModal();
+}
+$('#dclose').onclick = () => $('#dlg').close();
+
+const drop = $('#drop'), picker = $('#picker');
+drop.onclick = () => picker.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picker.click(); } };
+picker.onchange = () => { addFiles([...picker.files]); picker.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+init();
+</script>
+</body>
+</html>

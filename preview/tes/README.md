@@ -1,67 +1,76 @@
-# Banner Editor (GrapesJS, terkunci)
+# Transkrip Audio (faster-whisper + FastAPI)
 
-Editor banner HTML5 untuk pembeli template. Pembeli hanya bisa mengubah 6 field
-(headline, subheadline, teks CTA, gambar utama, logo, URL landing page), lalu
-mengekspor ZIP untuk **Google Ads** atau **The Trade Desk**.
+Web app untuk mentranskripsi MP3/MP4/OGG secara batch. Upload → antre → proses di background → lihat/unduh `.txt` & `.srt`. Riwayat tersimpan di SQLite.
+
+## Arsitektur
+
+```
+Browser (vanilla JS) ──HTTP──> FastAPI ──> SQLite (riwayat + hasil)
+                                  │
+                                  └─> queue.Queue ──> N worker thread ──> faster-whisper (lokal)
+```
+- **FastAPI**: async, streaming upload, validasi sederhana, otomatis menyajikan frontend statis → satu container.
+- **Worker**: thread pool in-process. Job tersimpan di SQLite sehingga job tertunda diantrekan ulang saat restart.
+- **Frontend**: satu file HTML (tanpa build step).
+- **Video MP4**: dibaca langsung oleh PyAV bawaan faster-whisper, tidak perlu ffmpeg terpisah.
+
+### Trade-off job queue
+| Opsi | Kelebihan | Kekurangan |
+|---|---|---|
+| **Thread + queue (dipakai)** | Nol dependensi, 1 container, cukup untuk MVP | Hanya 1 mesin; scaling horizontal tidak bisa |
+| FastAPI BackgroundTasks | Paling sederhana | Tanpa antrean/pembatasan konkurensi → server bisa hang; job hilang saat restart |
+| Celery + Redis | Scalable, retry, banyak worker/mesin | Tambah Redis + proses worker, lebih kompleks |
+
+`WORKERS=1` default karena satu job Whisper sudah memakai semua core CPU. Banyak file → mengantre, bukan membebani server.
 
 ## Menjalankan
 
+### Docker (disarankan)
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + build produksi ke /dist
+cp .env.example .env          # opsional
+docker compose up --build -d
+# buka http://localhost:8000
+```
+Model diunduh saat job pertama (disimpan di volume `models`). Untuk mengunduh saat build: `PRELOAD_MODEL=small docker compose build`.
+
+### Lokal tanpa Docker
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend && uvicorn app.main:app --port 8000
 ```
 
-## Struktur
+## Rekomendasi model
+| Hardware | Model | Compute | Catatan |
+|---|---|---|---|
+| CPU 2–4 core, RAM 4 GB | `base` / `small` | `int8` | `small` cukup akurat untuk Indonesia/Inggris; ±1–2x durasi audio |
+| CPU 8+ core, RAM 8 GB+ | `small` / `medium` | `int8` | `medium` lebih akurat, lebih lambat |
+| GPU ≥ 6 GB VRAM | `large-v3-turbo` | `float16` | Sangat cepat |
+| GPU ≥ 10 GB VRAM | `large-v3` | `float16` | Akurasi tertinggi |
 
-```
-src/
-  editor/
-    EditorCanvas.tsx     inisialisasi GrapesJS (tanpa UI bawaan) + pengunci komponen
-    SidePanel.tsx        panel kustom 6 field
-    useGrapesEditor.ts   hook: init, update teks/gambar/URL, highlight
-    editorUtils.ts       pencari komponen berdasarkan data-editable
-    compressImage.ts     aturan kompresi gambar (hero ≤ 80 KB, logo ≤ 20 KB)
-  template/
-    bannerTemplate.ts    HTML template 300x250 + placeholder + batas teks
-    clickTag.ts          script clickTag (Google) / clickTAG (Trade Desk)
-  export/
-    exportZip.ts         exportForGoogleAds / exportForTradeDesk
-    validate.ts          aturan ukuran, URL, clickTag, durasi animasi
-  ui/
-    App.tsx, ExportButtons.tsx, styles.css
-```
+`tiny`/`base` kurang akurat untuk bahasa Indonesia. Set `BEAM_SIZE=1` untuk percepatan.
 
-## Mengganti template
+### Mode GPU
+Ganti base image di `Dockerfile` ke `nvidia/cuda:12.x-cudnn-runtime-ubuntu22.04` (lalu install Python), jalankan dengan NVIDIA Container Toolkit (`deploy.resources.reservations.devices` di compose), dan set `DEVICE=cuda`, `COMPUTE_TYPE=float16`.
 
-Edit string `bannerTemplate` di `src/template/bannerTemplate.ts`. Aturannya:
+## Konfigurasi (env)
+`WHISPER_MODEL`, `DEVICE`, `COMPUTE_TYPE`, `BEAM_SIZE`, `CPU_THREADS`, `WORKERS`, `MAX_UPLOAD_MB`, `ALLOWED_EXT`, `DELETE_AUDIO_AFTER`.
 
-- Elemen yang boleh diedit pembeli wajib punya `data-editable` dengan nilai
-  `headline`, `subheadline`, `cta-text`, `hero-image`, atau `logo`.
-- URL landing page tidak punya elemen sendiri: disimpan di atribut
-  `data-editable-url` pada elemen CTA.
-- Elemen lain **tidak** boleh diberi `data-editable`; otomatis terkunci.
-- Animasi CSS (keyframes) boleh ditambahkan di tag `<style>` pada template.
-  Validator memperingatkan jika durasinya > 30 detik (batas Google Ads).
-- Batas panjang teks ada di `TEXT_LIMITS` (agar layout tidak rusak).
+## API
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/transcribe` | multipart `file` + `language` (`auto`/`id`/`en`) → 202 + job |
+| GET | `/api/jobs` | daftar riwayat |
+| GET | `/api/jobs/{id}` | status, progress, teks, segmen |
+| GET | `/api/jobs/{id}/download?format=txt\|srt` | unduh hasil |
+| DELETE | `/api/jobs/{id}` | hapus job + file |
 
-## Menambah ukuran banner baru (mis. 728x90)
+## Penanganan error
+Format/ukuran ditolak (415/413/400), file korup atau tanpa audio → job `failed` dengan pesan jelas, model gagal dimuat (unduh/RAM/CUDA) → job `failed` dan dicoba lagi pada job berikutnya, server restart → job tertunda diantrekan ulang.
 
-1. Duplikasi `src/template/bannerTemplate.ts` menjadi, misalnya,
-   `bannerTemplate728x90.ts`.
-2. Ubah `BANNER_SIZE` menjadi `{ width: 728, height: 90 }` dan sesuaikan
-   posisi/ukuran elemen di dalam string template.
-3. Di `EditorCanvas.tsx`, `SidePanel.tsx`, dan `exportZip.ts`, ganti import dari
-   `../template/bannerTemplate` ke file baru tersebut. (Meta `ad.size` dan ukuran
-   kanvas otomatis mengikuti `BANNER_SIZE`.)
-
-## Perilaku ekspor
-
-- **Google Ads** → `banner-google.zip`: `index.html` di root + folder `images/`,
-  script `var clickTag = "<URL>"`. Wajib URL valid, ZIP ≤ 150 KB.
-- **The Trade Desk** → `banner-ttd.zip`: script `var clickTAG` dibaca dari query
-  string. URL di panel diabaikan. ZIP ≤ 10 MB, initial load (HTML + gambar utama) ≤ 300 KB.
-- Klik hanya terpasang pada tombol CTA. Untuk membuat seluruh banner bisa diklik,
-  ubah `CLICK_TARGET_SELECTOR` di `src/template/clickTag.ts` menjadi `'#banner-root'`.
-- URL tidak ditulis hard-coded di atribut `href`; hanya di variabel `clickTag`.
-- Hasil validasi ditampilkan di modal sebelum file diunduh.
+## Limitasi & pengembangan lanjutan
+- Satu instance saja (antrean di memori). Untuk scale-out: Celery/RQ + Redis atau Postgres.
+- Belum ada autentikasi/multi-user; riwayat dibagi untuk semua pengunjung. Tambahkan auth sebelum dipublikasikan.
+- Tidak ada tombol retry/cancel untuk job yang sedang diproses.
+- Validasi tipe hanya berdasarkan ekstensi; kegagalan decode ditangkap saat proses.
+- Ide: speaker diarization (pyannote), word-level timestamps, format `.vtt`/`.docx`, ringkasan via LLM, auto-hapus riwayat lama, notifikasi webhook, SSE/WebSocket sebagai ganti polling.

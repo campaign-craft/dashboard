@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        PRELOAD_MODEL: ${PRELOAD_MODEL:-}
+    ports:
+      - "8000:8000"
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      DEVICE: ${DEVICE:-auto}
+      COMPUTE_TYPE: ${COMPUTE_TYPE:-int8}
+      CPU_THREADS: ${CPU_THREADS:-0}
+      BEAM_SIZE: ${BEAM_SIZE:-5}
+      WORKERS: ${WORKERS:-1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      DELETE_AUDIO_AFTER: ${DELETE_AUDIO_AFTER:-true}
+    volumes:
+      - app-data:/data     # database + file upload sementara
+      - models:/models     # cache model Whisper
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  models:
