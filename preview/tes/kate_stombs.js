@@ -1,0 +1,286 @@
+/**
+ * data/kate_stombs.js — data satu klien: Kate (Pearle Vision) (@kate_stombs).
+ * Bentuknya sama dengan exportAll() tapi hanya berisi 1 klien beserta order & lognya,
+ * jadi file ini juga format yang dipakai untuk export/import per klien.
+ * Untuk menambah klien baru: salin file ini, ganti isinya, lalu tambahkan <script>-nya di index.html.
+ */
+(window.LogbookClientData = window.LogbookClientData || []).push({
+  "clients": [
+    {
+      "id": "seed-c1",
+      "fiverr_username": "kate_stombs",
+      "name": "Kate (Pearle Vision)",
+      "country": "United States",
+      "timezone": "America/New_York",
+      "first_contact": "2026-06-12",
+      "created_at": "2026-06-12T00:00:00.000Z",
+      "notes": "Senior Art Director di agensi kreatif NYC; klien akhir: Pearle Vision (USGM + CA). Platform: The Trade Desk + MobileFuse.\nRamah, cepat balas, sering ubah spesifikasi di tengah jalan; selalu mau bayar untuk pekerjaan tambahan. Tawarkan sendiri $300 untuk troubleshooting.\nRepeat order: Jun (Q3), Sep (Q4). Berharap batch berikutnya 1-2 bulan lagi. Spec/CID/penamaan file selalu lewat Google Sheet brief.\nPelajaran: sertakan clickTag (window.clickTag) sejak awal, dan nama file mengikuti sheet (DIS, V2 sebelum ukuran)."
+    }
+  ],
+  "orders": [
+    {
+      "id": "seed-o1",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Reformat 4 kreatif ke 6 ukuran HTML5 (USGM + CA), 48 ZIP + PSD",
+      "order_date": "2026-06-14",
+      "value": 700,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 2,
+      "rating": null,
+      "scope": "4 kreatif inti x 2 versi (USGM/CA) x 6 ukuran (300x250, 320x50, 728x90, 160x600, 300x600, 970x250). Fase 1 statis, fase 2 animasi + packaging.",
+      "delivery_item": "48 ZIP HTML5 + backup image + PSD. Penamaan PV-Q3-DIS-Post-xx-REGION-Campaign[-V2]-ukuran.",
+      "preview_link": "https://oakandpine.xyz/preview/pearle-vision/20260614/",
+      "pricing_note": "Estimasi 18-22 jam x $35/jam, dijual fixed $700. Kate langsung setuju, tidak nego. Hasil akhirnya jadi 60-70 paket, jauh di atas scope awal 48.",
+      "created_at": "2026-06-14T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o2",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Revisi struktural dari client (Annual Exams, Labor Day, BTS)",
+      "order_date": "2026-06-16",
+      "value": 175,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 0,
+      "rating": null,
+      "scope": "Gradient + warna aksen #c6d6b5; hapus copy/logo di 970x250 dan 320x50; perbesar H1 di 160x600; hapus H1 dan logo di ukuran kecil.",
+      "delivery_item": "Preview link diperbarui.",
+      "preview_link": "",
+      "pricing_note": "Estimasi 5 jam x $35. Disetujui langsung.",
+      "created_at": "2026-06-16T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o3",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "BTS Protection Plan, 12 HTML5 baru (USGM + CA)",
+      "order_date": "2026-06-17",
+      "value": 220,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 1,
+      "rating": null,
+      "scope": "Konsep baru dengan gambar bus; 6 ukuran x USGM/CA = 12 ZIP + backup retina. Termasuk perbaikan ejaan \"complimentary\".",
+      "delivery_item": "12 ZIP HTML5 + backup image.",
+      "preview_link": "https://oakandpine.xyz/preview/pearle-vision/20260617/bts-pp/static/",
+      "pricing_note": "Paket flat $220 untuk 12 unit (~$18/unit). Kemungkinan terlalu murah dibanding revisi yang menyusul.",
+      "created_at": "2026-06-17T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o4",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Extra: penyesuaian BTS Protection + Annual Exams",
+      "order_date": "2026-06-19",
+      "value": 50,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 0,
+      "rating": null,
+      "scope": "Tambah \"+ 40% Off Lenses\" di 970x250 dan 300x600; disclaimer Annual Exams diganti \"PROMOTIONAL DETAILS\".",
+      "delivery_item": "",
+      "preview_link": "",
+      "pricing_note": "Extra $50 di dalam order aktif.",
+      "created_at": "2026-06-19T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o5",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Troubleshooting & dukungan platform (clickTag, upload MobileFuse)",
+      "order_date": "2026-07-03",
+      "value": 300,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 0,
+      "rating": null,
+      "scope": "Waktu diskusi dan debugging setelah delivery: clickTag, CID, error upload MobileFuse, struktur folder delivery.",
+      "delivery_item": "",
+      "preview_link": "",
+      "pricing_note": "Kate yang menawarkan $300; tidak ditawar. Ada tip tambahan.",
+      "created_at": "2026-07-03T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o6",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Q4: 60 HTML5 banner (5 kampanye x USGM/CA x 6 ukuran)",
+      "order_date": "2026-09-10",
+      "value": 1410,
+      "currency": "USD",
+      "status": "completed",
+      "revisions": 3,
+      "rating": null,
+      "scope": "Kampanye 1-2 ada PSD (24 unit); kampanye 3-5 tanpa PSD, desain dibuat ulang (36 unit). Fase statis, animasi, packaging.",
+      "delivery_item": "60 ZIP HTML5 + backup image + PSD, struktur Region > Campaign.",
+      "preview_link": "https://oakandpine.xyz/preview/pearle-vision/q4/20260916/Preview-HTML5",
+      "pricing_note": "Rincian: $360 (24 unit, $15/unit) + $900 (36 unit tanpa PSD, $25/unit) + $150 rush. Kate setuju tanpa nego. Rush fee $150 tetap masuk di total walau deadline akhirnya 7 hari.",
+      "created_at": "2026-09-10T00:00:00.000Z"
+    },
+    {
+      "id": "seed-o7",
+      "client_id": "seed-c1",
+      "fiverr_order_id": "",
+      "gig": "Q4: 18 video MP4 in-store (looping)",
+      "order_date": "2026-09-15",
+      "value": 540,
+      "currency": "USD",
+      "status": "delivered",
+      "revisions": 1,
+      "rating": null,
+      "scope": "7 ukuran x 2 promo (40% Off, 50% + 30% Off) + 4 versi Spanyol Puerto Rico (1920x1080, 1080x1920). CTA Spanyol: \"Reserva Ahora\".",
+      "delivery_item": "18 file MP4.",
+      "preview_link": "",
+      "pricing_note": "$30 per file. Disetujui langsung.",
+      "created_at": "2026-09-15T00:00:00.000Z"
+    }
+  ],
+  "logs": [
+    {
+      "id": "seed-l1",
+      "client_id": "seed-c1",
+      "order_id": "seed-o1",
+      "type": "chat",
+      "date": "2026-06-12",
+      "content": "Kate membuka dengan brief: konversi iklan yang sudah didesain ke ukuran banner web standar, bentuk HTML5. Syarat teknis: ada backup image, nama file tanpa spasi/karakter khusus, tidak ada file tak terpakai, tanpa localStorage/sessionStorage/IndexedDB, semua URL harus aman (https). Ukuran juga dipakai untuk Programmatic Display / MobileFuse High-Impact, sertakan PSD. Deadline Senin 15 Juni jam 9 pagi ET. Rate $35/jam disetujui.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-12T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l2",
+      "client_id": "seed-c1",
+      "order_id": "seed-o1",
+      "type": "chat",
+      "date": "2026-06-13",
+      "content": "Saya konfirmasi 4 kreatif x 2 versi (USGM/CA) x 6 ukuran = 48 ZIP. Usul 2 fase (statis dulu, lalu animasi). Estimasi 18-22 jam = $630-770. Kate setuju. Offer dibuat $700 fixed (bukan kontrak per jam Fiverr supaya aktif cepat). Pembayaran Kate sempat error di Apple Pay; offer ditarik dan dikirim ulang.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-13T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l3",
+      "client_id": "seed-c1",
+      "order_id": "seed-o1",
+      "type": "delivery",
+      "date": "2026-06-14",
+      "content": "Fase 1 statis selesai untuk 48 layout. Background di 160x600 dan 970x250 diperluas pakai AI; Kate setuju. Link PSD pembetulan untuk Annual Exams sempat tertukar dengan BTS Promo, sudah diperbaiki. Fase 2 animasi dikirim 15 Juni.",
+      "reference_link": "https://oakandpine.xyz/preview/pearle-vision/20260614/",
+      "meta": {},
+      "created_at": "2026-06-14T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l4",
+      "client_id": "seed-c1",
+      "order_id": "seed-o2",
+      "type": "revision",
+      "date": "2026-06-16",
+      "content": "Catatan client: Annual Exams gradient gelap di belakang teks atau warna aksen #c6d6b5; Labor Day 970x250 dan 320x50 hapus copy dan logo; BTS 160x600 H1 + subcopy lebih besar, ukuran lain hapus H1 dan perbesar bubble Complimentary Protection Plan, hapus logo PPE putih dan bubble hijau. Estimasi 5 jam = $175, offer baru.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-16T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l5",
+      "client_id": "seed-c1",
+      "order_id": "seed-o3",
+      "type": "chat",
+      "date": "2026-06-17",
+      "content": "Client minta aset tambahan untuk promo yang sudah berhenti (Labor Day) berupa BTS Protection Plan, USGM + CA. Saya kutip $220 untuk 12 unit. Ejaan \"complementary\" harus \"complimentary\" (salah dari brief Kate), saya perbaiki tanpa biaya.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-17T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l6",
+      "client_id": "seed-c1",
+      "order_id": "seed-o4",
+      "type": "revision",
+      "date": "2026-06-19",
+      "content": "Preview di oakandpine.xyz tidak terbuka di PC client (kemungkinan firewall Microsoft). Dipindah ke GitHub Pages. Revisi: \"+ 40% Off Lenses\" di 970x250 dan 300x600, disclaimer Annual Exams jadi \"PROMOTIONAL DETAILS\". Extra $50 di order aktif.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-19T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l7",
+      "client_id": "seed-c1",
+      "order_id": "seed-o1",
+      "type": "revision",
+      "date": "2026-06-23",
+      "content": "Perubahan akhir: ganti kode SOC jadi DIS; V2 ditaruh sebelum ukuran (PV-Q3-DIS-Post-12a-USGM-PromoLaborDay-V2-320x50); 320x50 teks \"Complimentary Protection Plan\" menggantikan copy lama; H1 \"Kids destroy glasses\" diganti \"+40% Off Lenses\" yang lebih besar.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-23T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l8",
+      "client_id": "seed-c1",
+      "order_id": "seed-o1",
+      "type": "delivery",
+      "date": "2026-06-26",
+      "content": "Delivery paket + PSD (882 MB). Salah paham: yang diminta Kate ternyata desain asli tanpa teks +40% (320x50, 300x600, 728x90) selain versi V2, bukan \"V1 putaran pertama\". Sudah dikirim ulang dan disetujui.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-26T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l9",
+      "client_id": "seed-c1",
+      "order_id": "seed-o5",
+      "type": "note",
+      "date": "2026-06-27",
+      "content": "PELAJARAN: client menemukan banner tidak punya clickTag. Saya sengaja tidak memasang karena URL belum ada. Seharusnya clickTag (window.clickTag) dipasang sejak awal dan sebutkan di penawaran. CID/URL final dari sheet AMS; versi final 70 paket dikirim 1 Juli dengan struktur Region > Campaign.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-06-27T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l10",
+      "client_id": "seed-c1",
+      "order_id": "seed-o5",
+      "type": "chat",
+      "date": "2026-07-02",
+      "content": "Upload ke MobileFuse gagal (\"Compressed Folder is invalid\") padahal TTD berhasil. Solusi: download ZIP ke desktop dan upload langsung tanpa ekstrak ulang. Berhasil 3 Juli. Kate menawarkan $300 untuk waktu troubleshooting; saya setuju.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-07-02T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l11",
+      "client_id": "seed-c1",
+      "order_id": "seed-o6",
+      "type": "chat",
+      "date": "2026-09-10",
+      "content": "Kate repeat untuk Q4: 5 kampanye x USGM/CA x 6 ukuran = 60. Kampanye 3-5 tanpa PSD (36 unit rebuild). Quote $1.410 ($360 + $900 + $150 rush untuk preview besok), tapi Kate menerima 7 hari tanpa rush. Order aktif 10 September.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-09-10T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l12",
+      "client_id": "seed-c1",
+      "order_id": "seed-o6",
+      "type": "delivery",
+      "date": "2026-09-17",
+      "content": "Statis disetujui 14-15 Sep; animasi dikirim 16 Sep. Kampanye 1-4 disetujui 17 Sep; kampanye 5 (50% Off) revisi: hapus squiggle putih, logo + bubble hijau dijadikan lockup. Semua disetujui dan diunggah 18 Sep. Order dikonfirmasi selesai 21 Sep.",
+      "reference_link": "https://oakandpine.xyz/preview/pearle-vision/q4/20260916/Preview-HTML5",
+      "meta": {},
+      "created_at": "2026-09-17T00:00:00.000Z"
+    },
+    {
+      "id": "seed-l13",
+      "client_id": "seed-c1",
+      "order_id": "seed-o7",
+      "type": "delivery",
+      "date": "2026-09-22",
+      "content": "MP4 in-store: 7 ukuran untuk 40% Off dan 50% + 30% Off, plus 4 MP4 Spanyol Puerto Rico dengan CTA \"Reserva Ahora\". $30 per file. Terkirim 22 Sep. Kate bilang akan ada batch lagi 1-2 bulan dan akan mendorong tim untuk approve desain lebih awal.",
+      "reference_link": "",
+      "meta": {},
+      "created_at": "2026-09-22T00:00:00.000Z"
+    }
+  ]
+});
